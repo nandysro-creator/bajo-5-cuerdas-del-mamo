@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bajo 5 cuerdas del Mamo</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#6b4a2b">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#f7f5f0;--card:#ffffff;--tx:#1f1e1b;--tx2:#5f5e5a;--bd:#d9d6cc;--ac:#185FA5;--acbg:#E6F1FB;--ok:#3B6D11;--okbg:#EAF3DE;--bad:#A32D2D;--badbg:#FCEBEB;--wood:#6b4a2b;--wood2:#5a3d22;--fret:#c9c2b0;--str:#d8d2c2}
+@media (prefers-color-scheme: dark){:root{--bg:#1a1a19;--card:#242422;--tx:#ecebe6;--tx2:#a9a79f;--bd:#3a3936;--ac:#85B7EB;--acbg:#0C447C;--ok:#97C459;--okbg:#27500A;--bad:#F09595;--badbg:#791F1F}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx);line-height:1.5}
+header{padding:16px 16px 4px}
+h1{font-size:20px;font-weight:600;margin:0}
+.sub{color:var(--tx2);font-size:14px;margin:2px 0 0}
+nav{display:flex;gap:6px;padding:10px 16px;overflow-x:auto;position:sticky;top:0;background:var(--bg);z-index:5;border-bottom:1px solid var(--bd)}
+nav button{flex:0 0 auto}
+button{font:inherit;font-size:15px;padding:10px 14px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer;min-height:44px}
+button:active{transform:scale(.97)}
+button.sel{background:var(--acbg);color:var(--ac);border-color:var(--ac)}
+main{padding:12px 16px 40px;max-width:900px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:0 0 14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hint{color:var(--tx2);font-size:14px;margin:6px 0 0}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px}
+.board{display:grid;grid-template-columns:44px 54px repeat(12,56px);background:var(--wood);padding:6px 6px 2px;border-radius:12px;width:max-content}
+.lbl{display:flex;align-items:center;justify-content:center;color:#f3e9d8;font-weight:600;font-size:15px}
+.cell{position:relative;height:48px;border:0;border-right:3px solid var(--fret);background:transparent;padding:0;min-height:0;border-radius:0;display:flex;align-items:center;justify-content:center}
+.cell.nut{border-right:7px solid #efe7d6;background:var(--wood2)}
+.cell::before{content:"";position:absolute;left:0;right:0;top:50%;height:var(--th,2px);background:var(--str);transform:translateY(-50%)}
+.dot{position:relative;z-index:1;min-width:34px;height:30px;padding:0 4px;border-radius:15px;background:rgba(255,255,255,.88);color:#2a1d10;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.dot.sh{background:rgba(255,255,255,.55);font-size:12px}
+.cell.hide .dot{opacity:0}
+.cell.on .dot{background:#378ADD;color:#fff;opacity:1}
+.cell.ok .dot{background:#639922;color:#fff;opacity:1}
+.cell.root .dot{background:#D85A30;color:#fff;opacity:1}
+.fr{text-align:center;color:#e9dcc6;font-size:12px;padding:2px 0}
+.mk{color:#fff3dc}
+.grid6{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+@media(min-width:520px){.grid6{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.grid6 button{padding:10px 0}
+.msg{font-size:17px;font-weight:500;margin:10px 0 0;min-height:26px}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.score{color:var(--tx2);font-size:14px;margin-top:8px}
+label{font-size:14px;color:var(--tx2)}
+select,input[type=range]{font:inherit;font-size:15px}
+select{padding:8px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);min-height:44px}
+.sw{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--tx)}
+.sw input{width:22px;height:22px}
+h2{font-size:17px;font-weight:600;margin:0 0 6px}
+.prog{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.prog span{padding:6px 12px;border-radius:8px;border:1px solid var(--bd);font-size:14px}
+.prog span.now{background:var(--acbg);color:var(--ac);border-color:var(--ac)}
+.sec{display:none}.sec.act{display:block}
+</style>
+</head>
+<body>
+<header>
+<h1>Bajo 5 cuerdas del Mamo</h1>
+<p class="sub">Gratis, sin anuncios. Toque, escuche y entrene el oído para el vallenato.</p>
+<div id="instBox" style="display:none;margin-top:10px"><button id="instBtn" class="sel">Instalar app en este celular</button></div>
+<p id="offOk" class="sub" style="display:none">Lista para usar sin internet.</p>
+</header>
+<nav id="tabs">
+<button data-t="tocar" class="sel">Tocar</button>
+<button data-t="nota">Oído: notas</button>
+<button data-t="int">Oído: intervalos</button>
+<button data-t="tono">Oído: tono</button>
+<button data-t="vall">Vallenato</button>
+</nav>
+<main>
+<div class="card">
+<div class="scroll"><div id="board" class="board"></div></div>
+<div class="row" style="margin-top:10px">
+<label class="sw"><input type="checkbox" id="names" checked> Ver nombres</label>
+<label class="sw"><input type="checkbox" id="oct"> Subir una octava (solo si el parlante no se oye)</label>
+</div>
+<p class="hint">Deslice el diapasón de lado para ver hasta el traste 12. Suena en la altura real del bajo. Para oír bien la cuerda Si grave, use audífonos o un parlante.</p>
+</div>
+
+<section id="s-tocar" class="sec act card">
+<h2>Tocar libre</h2>
+<p class="hint" style="margin-top:0">Toque cualquier casilla para oír la nota. Las cuerdas, de la más gruesa a la más delgada: Si, Mi, La, Re, Sol. En el traste 5 suena la cuerda siguiente al aire.</p>
+<p id="last" class="msg"></p>
+</section>
+
+<section id="s-nota" class="sec card">
+<h2>¿Qué nota es?</h2>
+<p class="hint" style="margin-top:0">Primero oiga la nota de referencia La. Después escuche la nota misteriosa y elija su nombre.</p>
+<div class="row" style="margin-top:8px">
+<button id="nRef">Oír La (referencia)</button>
+<button id="nNew">Nueva nota</button>
+<button id="nRep">Repetir</button>
+</div>
+<div class="row" style="margin-top:8px"><label class="sw"><input type="checkbox" id="nNat" checked> Solo notas naturales (sin #)</label></div>
+<div id="nAns" class="grid6"></div>
+<p id="nMsg" class="msg"></p><p id="nSc" class="score"></p>
+</section>
+
+<section id="s-int" class="sec card">
+<h2>¿Qué distancia hay entre las dos notas?</h2>
+<p class="hint" style="margin-top:0">Suenan dos notas, una tras otra. Diga qué intervalo es. La cuarta y la quinta son los saltos clave del bajo vallenato.</p>
+<div class="row" style="margin-top:8px">
+<button id="iNew">Nuevo intervalo</button>
+<button id="iRep">Repetir</button>
+<button id="iTog">Juntas</button>
+</div>
+<div id="iAns" class="grid6"></div>
+<p id="iMsg" class="msg"></p><p id="iSc" class="score"></p>
+</section>
+
+<section id="s-tono" class="sec card">
+<h2>¿En qué tono está?</h2>
+<p class="hint" style="margin-top:0">Suena un bajo de vallenato (I – IV – V – I) en un tono al azar. Busque la nota donde la música “descansa”, la última, y elija el tono.</p>
+<div class="row" style="margin-top:8px">
+<button id="tNew">Nuevo tono</button>
+<button id="tRep">Repetir</button>
+<button id="tStop">Parar</button>
+</div>
+<div id="tAns" class="grid6"></div>
+<p id="tMsg" class="msg"></p><p id="tSc" class="score"></p>
+</section>
+
+<section id="s-vall" class="sec card">
+<h2>Ritmos del bajo vallenato</h2>
+<p class="hint" style="margin-top:0">Paseo, merengue y son, con casa (tónica) y quinta sobre I – IV – V – I. Mire en el diapasón dónde cae cada nota. La tónica sale en naranja.</p>
+<div class="row" style="margin-top:8px">
+<label>Ritmo <select id="vRit"><option value="paseo">Paseo</option><option value="merengue">Merengue</option><option value="son">Son</option></select></label>
+<label>Tono <select id="vKey"></select></label>
+<label>Velocidad <input type="range" id="vBpm" min="50" max="150" step="5" value="90"></label><span id="vBpmO" style="font-size:14px">90</span>
+</div>
+<div class="row" style="margin-top:10px">
+<button id="vPlay">Tocar patrón</button>
+<button id="vStop">Parar</button>
+</div>
+<p id="vDesc" class="hint"></p>
+<div id="vProg" class="prog"></div>
+</section>
+</main>
+
+<script>
+(function(){
+const NN=['Do','Do#','Re','Re#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si'];
+const NL=['Do','Do# / Re♭','Re','Re# / Mi♭','Mi','Fa','Fa# / Sol♭','Sol','Sol# / La♭','La','La# / Si♭','Si'];
+const STR=[{n:'Sol',m:43,th:1.5},{n:'Re',m:38,th:2},{n:'La',m:33,th:2.5},{n:'Mi',m:28,th:3},{n:'Si',m:23,th:3.6}];
+const FRETS=12;
+const $=id=>document.getElementById(id);
+let ctx=null;const cache={};
+function ac(){if(!ctx){const C=window.AudioContext||window.webkitAudioContext;ctx=new C();}if(ctx.state==='suspended')ctx.resume();return ctx;}
+function octUp(){return $('oct').checked?12:0;}
+let master=null;
+function out(){const c=ac();if(!master){const comp=c.createDynamicsCompressor();comp.threshold.value=-14;comp.knee.value=10;comp.ratio.value=4;comp.attack.value=0.003;comp.release.value=0.25;const mg=c.createGain();mg.gain.value=0.8;comp.connect(mg).connect(c.destination);master=comp;}return master;}
+/* Cuerda pulsada con el dedo (Karplus-Strong afinado con retardo fraccional) */
+function buf(m){
+  const c=ac();if(cache[m])return cache[m];
+  const sr=c.sampleRate,f=440*Math.pow(2,(m-69)/12),P=sr/f;
+  const N=Math.floor(P-0.6),D=P-0.5-N,C=(1-D)/(1+D);
+  const T60=f<60?4.0:(f<120?3.2:2.6),g=Math.pow(10,-3/(T60*f));
+  const len=Math.floor(sr*3),b=c.createBuffer(1,len,sr),d=b.getChannelData(0);
+  const pk=0.22,exc=new Float32Array(N);let lp=0;
+  for(let i=0;i<N;i++){const x=i/N;const tri=x<pk?x/pk:(1-x)/(1-pk);lp=lp*0.85+(Math.random()*2-1)*0.15;exc[i]=0.85*(tri-0.5)+0.6*lp;}
+  let mean=0;for(let i=0;i<N;i++)mean+=exc[i];mean/=N;
+  let apIn=0,apOut=0;
+  for(let n=0;n<len;n++){
+    let v=n<N?exc[n]-mean:0;
+    if(n>N){const avg=0.5*(d[n-N]+d[n-N-1]);const y=C*avg+apIn-C*apOut;apIn=avg;apOut=y;v+=g*y;}
+    d[n]=v;
+  }
+  let mx=0;for(let i=0;i<len;i++)mx=Math.max(mx,Math.abs(d[i]));if(mx>0)for(let i=0;i<len;i++)d[i]=d[i]/mx*0.9;
+  const a=Math.floor(sr*0.004);for(let i=0;i<a;i++)d[i]*=i/a;
+  cache[m]=b;return b;
+}
+function play(m,when,dur){
+  try{const c=ac();const mm=m+octUp();const s=c.createBufferSource();s.buffer=buf(mm);
+  const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2200;lp.Q.value=0.5;
+  const g=c.createGain();const t=when||c.currentTime;const D=dur||2.2;
+  g.gain.setValueAtTime(0.55,t);g.gain.setTargetAtTime(0.0001,t+D*0.85,0.06);
+  s.connect(lp).connect(g).connect(out());s.start(t);s.stop(t+D+0.4);}catch(e){}
+}
+function nm(m){return NN[((m%12)+12)%12];}
+
+/* fretboard */
+const board=$('board');const cells=[];
+board.appendChild(Object.assign(document.createElement('div'),{className:'fr',textContent:''}));
+for(let f=0;f<=FRETS;f++){const d=document.createElement('div');d.className='fr';const mk=[3,5,7,9].includes(f)?' •':(f===12?' ••':'');d.innerHTML=(f===0?'aire':f)+'<span class="mk">'+mk+'</span>';board.appendChild(d);}
+STR.forEach((s,si)=>{
+  board.appendChild(Object.assign(document.createElement('div'),{className:'lbl',textContent:s.n}));
+  for(let f=0;f<=FRETS;f++){
+    const m=s.m+f,b=document.createElement('button');b.className='cell'+(f===0?' nut':'');b.style.setProperty('--th',s.th+'px');
+    b.dataset.m=m;b.dataset.s=si;b.dataset.f=f;b.setAttribute('aria-label','Cuerda '+s.n+', traste '+f+', '+nm(m));
+    const dot=document.createElement('span');dot.className='dot'+(nm(m).includes('#')?' sh':'');dot.textContent=nm(m);b.appendChild(dot);
+    b.addEventListener('click',()=>{play(m);flash(b);if(cur==='tocar')$('last').textContent=nm(m)+' · cuerda '+s.n+', traste '+f;});
+    board.appendChild(b);cells.push(b);
+  }
+});
+function clearMarks(){cells.forEach(c=>c.classList.remove('on','ok','root'));}
+function flash(b){clearMarks();b.classList.add('on');}
+function applyNames(){const v=$('names').checked;cells.forEach(c=>c.classList.toggle('hide',!v));}
+$('names').addEventListener('change',applyNames);
+function cellFor(m,near){let best=null,bd=1e9;cells.forEach(c=>{if(+c.dataset.m===m){const si=+c.dataset.s;const dd=Math.abs(+c.dataset.f-near)+(+c.dataset.f===0?0.5:0)+((si===4||si===0)?2.5:0);if(dd<bd){bd=dd;best=c;}}});return best;}
+
+/* score store */
+const store={get(k){try{return JSON.parse(localStorage.getItem('bajo5_'+k))||{h:0,t:0};}catch(e){return{h:0,t:0};}},set(k,v){try{localStorage.setItem('bajo5_'+k,JSON.stringify(v));}catch(e){}}};
+function showScore(k,el){const s=store.get(k);el.textContent=s.t?('Aciertos: '+s.h+' de '+s.t+' ('+Math.round(100*s.h/s.t)+'%)'):'';}
+function addScore(k,ok,el){const s=store.get(k);s.t++;if(ok)s.h++;store.set(k,s);showScore(k,el);}
+function setMsg(el,t,cls){el.textContent=t;el.className='msg'+(cls?' '+cls:'');}
+
+/* tabs */
+let cur='tocar';
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.t;
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('sel',x===b));
+  document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('act',s.id==='s-'+cur));
+  stopAll();clearMarks();
+  const hideNames=(cur==='nota'||cur==='int'||cur==='tono');$('names').checked=!hideNames;applyNames();});
+
+/* note quiz */
+let nCur=null;
+function buildNoteBtns(){const box=$('nAns');box.innerHTML='';NN.forEach(n=>{if($('nNat').checked&&n.includes('#'))return;const b=document.createElement('button');b.textContent=n;b.onclick=()=>nGuess(n);box.appendChild(b);});}
+$('nNat').addEventListener('change',buildNoteBtns);buildNoteBtns();
+$('nRef').onclick=()=>{play(33);const c=cellFor(33,0);if(c)flash(c);};
+$('nNew').onclick=()=>{const pool=cells.filter(c=>+c.dataset.f<=7&&(!$('nNat').checked||!nm(+c.dataset.m).includes('#')));nCur=pool[Math.floor(Math.random()*pool.length)];clearMarks();play(+nCur.dataset.m);setMsg($('nMsg'),'Escuche… ¿qué nota es?');};
+$('nRep').onclick=()=>{if(nCur)play(+nCur.dataset.m);else setMsg($('nMsg'),'Primero toque “Nueva nota”.','bad');};
+function nGuess(n){if(!nCur){setMsg($('nMsg'),'Primero toque “Nueva nota”.','bad');return;}const r=nm(+nCur.dataset.m),ok=n===r;
+  setMsg($('nMsg'),ok?'Correcto: '+r+'.':'Era '+r+'. Escúchela otra vez.',ok?'ok':'bad');nCur.classList.add('ok');nCur.querySelector('.dot').style.opacity=1;addScore('nota',ok,$('nSc'));if(!ok)play(+nCur.dataset.m);nCur=null;}
+showScore('nota',$('nSc'));
+
+/* interval quiz */
+const INT=[{n:'2ª mayor',s:2},{n:'3ª menor',s:3},{n:'3ª mayor',s:4},{n:'4ª',s:5},{n:'5ª',s:7},{n:'6ª mayor',s:9},{n:'Octava',s:12}];
+let iCur=null;
+INT.forEach(it=>{const b=document.createElement('button');b.textContent=it.n;b.onclick=()=>iGuess(it);$('iAns').appendChild(b);});
+function iPlay(together){if(!iCur)return;const c=ac(),t=c.currentTime+0.05;play(iCur.a,t,1.2);play(iCur.a+iCur.it.s,together?t:t+0.9,1.4);}
+$('iNew').onclick=()=>{const a=28+Math.floor(Math.random()*15);iCur={a,it:INT[Math.floor(Math.random()*INT.length)]};clearMarks();iPlay(false);setMsg($('iMsg'),'Escuche las dos notas…');};
+$('iRep').onclick=()=>{if(iCur)iPlay(false);else setMsg($('iMsg'),'Primero toque “Nuevo intervalo”.','bad');};
+$('iTog').onclick=()=>{if(iCur)iPlay(true);else setMsg($('iMsg'),'Primero toque “Nuevo intervalo”.','bad');};
+function iGuess(it){if(!iCur){setMsg($('iMsg'),'Primero toque “Nuevo intervalo”.','bad');return;}const ok=it.s===iCur.it.s;
+  const a=cellFor(iCur.a,3),b=cellFor(iCur.a+iCur.it.s,a?+a.dataset.f:3);clearMarks();if(a)a.classList.add('root');if(b)b.classList.add('ok');
+  setMsg($('iMsg'),(ok?'Correcto: ':'Era ')+iCur.it.n+' ('+iCur.it.s+' trastes): '+nm(iCur.a)+' → '+nm(iCur.a+iCur.it.s)+'.',ok?'ok':'bad');addScore('int',ok,$('iSc'));iCur=null;}
+showScore('int',$('iSc'));
+
+/* sequencer */
+let timers=[];
+function stopAll(){timers.forEach(clearTimeout);timers=[];if(ctx){try{ctx.suspend().then(()=>ctx.resume());}catch(e){}}document.querySelectorAll('#vProg span').forEach(s=>s.classList.remove('now'));}
+function rootFor(key){const fE=((key-4)%12+12)%12;if(fE>=1&&fE<=7)return 28+fE;const fA=((key-9)%12+12)%12;if(fA<=7)return 33+fA;return 28+fE;}
+function pattern(key){const r=rootFor(key);const ch=[{n:'I',r:r},{n:'IV',r:r+5},{n:'V',r:r+7},{n:'I',r:r}];return ch;}
+const RITMOS={
+  paseo:{n:'Paseo',bpm:90,d:'Suave y caminado: casa y quinta, parejo, como dando pasos.',ev:[[0,0,1.1],[1,7,1.1],[2,0,1.1],[3,7,1.1]]},
+  merengue:{n:'Merengue',bpm:110,d:'Rápido y saltado: grupos de tres (casa, quinta, casa), como un galope.',ev:[[0,0,0.6],[0.5,7,0.6],[1,0,0.9],[2,0,0.6],[2.5,7,0.6],[3,0,0.9]]},
+  son:{n:'Son',bpm:70,d:'Lento y pesado: la casa larga y marcada, una pausa, y luego casa y quinta.',ev:[[0,0,2.2],[2.5,0,0.5],[3,7,0.9]]}
+};
+function schedule(key,bpm,showBoard,onDone,ritmo){
+  const R=RITMOS[ritmo]||RITMOS.paseo;
+  const c=ac(),beat=60/bpm,t0=c.currentTime+0.15;const ch=pattern(key);let barN=0;const rf=+cellFor(ch[0].r,4).dataset.f;
+  ch.forEach((h,ci)=>{for(let bar=0;bar<2;bar++){R.ev.forEach((e,k)=>{const last=(ci===3&&bar===1&&k===R.ev.length-1);const mm=last?h.r:h.r+e[1];const at=t0+(barN*4+e[0])*beat;play(mm,at,beat*e[2]);
+    const delay=(at-c.currentTime)*1000;timers.push(setTimeout(()=>{if(showBoard){clearMarks();const cc=cellFor(mm,rf);if(cc)cc.classList.add(mm===h.r?'root':'on');}
+      document.querySelectorAll('#vProg span').forEach((s,si)=>s.classList.toggle('now',si===ci));},Math.max(0,delay)));});barN++;}});
+  timers.push(setTimeout(()=>{document.querySelectorAll('#vProg span').forEach(s=>s.classList.remove('now'));if(onDone)onDone();},(t0+barN*4*beat-c.currentTime)*1000+200));
+}
+
+/* key quiz */
+let tCur=null;
+NN.forEach((n,k)=>{const b=document.createElement('button');b.textContent=NL[k].replace(' / ','/');b.style.fontSize='13px';b.onclick=()=>tGuess(k);$('tAns').appendChild(b);});
+$('tNew').onclick=()=>{stopAll();tCur=Math.floor(Math.random()*12);clearMarks();schedule(tCur,100,false);setMsg($('tMsg'),'Escuche el bajo… ¿en qué nota descansa?');};
+$('tRep').onclick=()=>{if(tCur===null){setMsg($('tMsg'),'Primero toque “Nuevo tono”.','bad');return;}stopAll();schedule(tCur,100,false);};
+$('tStop').onclick=stopAll;
+function tGuess(k){if(tCur===null){setMsg($('tMsg'),'Primero toque “Nuevo tono”.','bad');return;}const ok=k===tCur;
+  setMsg($('tMsg'),ok?'Correcto: tono de '+NL[tCur]+'.':'Era tono de '+NL[tCur]+'. La música descansa en esa nota.',ok?'ok':'bad');
+  clearMarks();const c=cellFor(rootFor(tCur),4);if(c)c.classList.add('root');addScore('tono',ok,$('tSc'));tCur=null;}
+showScore('tono',$('tSc'));
+
+/* vallenato */
+NN.forEach((n,k)=>{const o=document.createElement('option');o.value=k;o.textContent=NL[k];if(k===9)o.selected=true;$('vKey').appendChild(o);});
+function renderProg(){const key=+$('vKey').value;$('vProg').innerHTML='';pattern(key).forEach(h=>{const s=document.createElement('span');s.textContent=h.n+' · '+nm(h.r);$('vProg').appendChild(s);});
+  clearMarks();const c=cellFor(rootFor(key),4);if(c)c.classList.add('root');}
+$('vKey').addEventListener('change',renderProg);
+$('vBpm').addEventListener('input',()=>{$('vBpmO').textContent=$('vBpm').value;});
+$('vPlay').onclick=()=>{stopAll();schedule(+$('vKey').value,+$('vBpm').value,true,null,$('vRit').value);};
+function renderRit(){const R=RITMOS[$('vRit').value];$('vDesc').textContent=R.n+': '+R.d;}
+$('vRit').addEventListener('change',()=>{const R=RITMOS[$('vRit').value];$('vBpm').value=R.bpm;$('vBpmO').textContent=R.bpm;renderRit();});
+renderRit();
+$('vStop').onclick=()=>{stopAll();renderProg();};
+document.querySelector('[data-t="vall"]').addEventListener('click',()=>setTimeout(renderProg,0));
+applyNames();
+window.__test={NN,cells,rootFor,pattern,cellFor,nm,RITMOS};
+})();
+</script>
+<script>
+(function(){
+let dp=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;document.getElementById('instBox').style.display='block';});
+document.getElementById('instBtn').addEventListener('click',async()=>{if(!dp)return;dp.prompt();try{await dp.userChoice;}catch(e){}dp=null;document.getElementById('instBox').style.display='none';});
+window.addEventListener('appinstalled',()=>{document.getElementById('instBox').style.display='none';});
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{document.getElementById('offOk').style.display='block';}).catch(()=>{});}
+})();
+</script>
+</body>
+</html>
